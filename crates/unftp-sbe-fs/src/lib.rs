@@ -177,14 +177,16 @@ impl<User: UserDetail> StorageBackend<User> for Filesystem {
 
         let path = strip_prefixes(path.as_ref());
         let mut oo = cap_std::fs::OpenOptions::new();
-        oo.write(true).create(true);
+        oo.write(true).create(true).truncate(start_pos == 0);
         let file = cap_fs::open_with(self.root_fd.clone(), path, oo).await?;
         let mut file = tokio::fs::File::from_std(file.into_std());
-        file.set_len(start_pos).await?;
-        file.seek(std::io::SeekFrom::Start(start_pos)).await?;
+        if start_pos != 0 {
+            file.set_len(start_pos).await?;
+            file.seek(std::io::SeekFrom::Start(start_pos)).await?;
+        }
 
-        let mut reader = tokio::io::BufReader::with_capacity(4096, bytes);
-        let mut writer = tokio::io::BufWriter::with_capacity(4096, file);
+        let mut reader = tokio::io::BufReader::with_capacity(8192, bytes);
+        let mut writer = tokio::io::BufWriter::with_capacity(8192, file);
 
         let bytes_copied = tokio::io::copy(&mut reader, &mut writer).await?;
         Ok(bytes_copied)
