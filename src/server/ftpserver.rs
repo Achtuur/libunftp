@@ -586,7 +586,8 @@ where
 
     /// Sets the structured logger ([slog](https://crates.io/crates/slog)::Logger) to use
     pub fn logger<L: Into<Option<slog::Logger>>>(mut self, logger: L) -> Self {
-        self.logger = logger.into().unwrap_or_else(|| slog::Logger::root(slog_stdlog::StdLog {}.fuse(), slog::o!()));
+        // self.logger = logger.into().unwrap_or_else(|| slog::Logger::root(slog_stdlog::StdLog {}.fuse(), slog::o!()));
+        self.logger = logger.into().unwrap_or_else(|| slog::Logger::root(slog::Discard, slog::o!()));
         self
     }
 
